@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Make 10">
+<title>Make 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --card: #f9f9f9;
+  --card2: #f0f0f0;
+  --border: #e0e0e0;
+  --accent: #000000;
+  --accent-dim: #333333;
+  --text: #1a1a1a;
+  --muted: #999999;
+  --muted2: #cccccc;
+  --green: #538d4e;
+  --red: #c0392b;
+  --yellow: #b59f3b;
+  --easy-col: #538d4e;
+  --med-col: #b59f3b;
+  --hard-col: #c0392b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: -webkit-fill-available; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  display: flex; flex-direction: column; align-items: center;
+  padding: env(safe-area-inset-top,20px) 16px env(safe-area-inset-bottom,20px);
+  overflow-x: hidden;
+}
+.screen { width:100%; max-width:440px; position:relative; z-index:1; }
+
+/* ── SCREEN: ENTRY ─────────────────────────────── */
+#screen-entry { display:flex; flex-direction:column; gap:20px; padding-top:28px; }
+.logo { text-align:center; }
+.logo h1 {
+  font-family:'Libre Baskerville', serif;
+  font-size: clamp(48px,16vw,72px);
+  font-weight:700; letter-spacing:2px; line-height:0.9;
+  color: var(--text);
+}
+.logo p { color:var(--muted); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; margin-top:10px; font-family:'DM Sans',sans-serif; }
+
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+.card-label { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; font-weight:600; font-family:'DM Sans',sans-serif; }
+
+.digit-row { display:flex; gap:10px; justify-content:center; margin-bottom:18px; }
+.digit-box {
+  width:62px; height:70px;
+  background:var(--bg); border:2px solid var(--border); border-radius:8px;
+  font-family:'Libre Baskerville',serif; font-size:36px; font-weight:700;
+  color:var(--text); text-align:center; outline:none;
+  transition: border-color .2s, box-shadow .2s, color .2s;
+  caret-color: transparent; cursor:default; user-select:none;
+}
+.digit-box.filled { background:var(--text); color:var(--bg); border-color:var(--text); }
+
+.numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.nbtn {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:20px; font-weight:600;
+  padding:15px; cursor:pointer; transition:all .1s; user-select:none;
+}
+.nbtn:active { background:var(--border); transform:scale(0.97); }
+.nbtn.del { color:var(--muted); font-size:15px; }
+.nbtn.clr { color:var(--muted); font-size:12px; letter-spacing:1px; text-transform:uppercase; }
+
+.primary-btn {
+  width:100%; background:var(--accent); border:none; border-radius:8px;
+  color:#fff; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  padding:17px; cursor:pointer; transition:all .15s; margin-top:4px;
+}
+.primary-btn:active { transform:scale(0.98); background:var(--accent-dim); }
+.primary-btn:disabled { background:var(--muted2); color:var(--muted); cursor:not-allowed; }
+.secondary-btn {
+  width:100%; background:transparent; border:1px solid var(--border); border-radius:8px;
+  color:var(--muted); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase;
+  padding:14px; cursor:pointer; transition:all .15s; margin-top:4px;
+}
+.secondary-btn:active { background:var(--card); }
+.secondary-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.solutions-header { display:flex; align-items:center; gap:14px; margin-bottom:4px; }
+.back-btn {
+  background:transparent; border:1px solid var(--border); border-radius:8px;
+  color:var(--muted); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+  padding:8px 14px; cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.back-btn:active { background:var(--card); }
+.solutions-title { font-family:'Libre Baskerville',serif; font-size:22px; font-weight:700; }
+.solutions-subtitle { color:var(--muted); font-size:12px; font-family:'DM Sans',sans-serif; margin-top:2px; }
+.tier-heading {
+  font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  font-family:'DM Sans',sans-serif; padding:10px 18px 8px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.tier-heading.easy-head  { color:var(--easy-col); }
+.tier-heading.med-head   { color:var(--med-col); }
+.tier-heading.hard-head  { color:var(--hard-col); }
+.solutions-list-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 18px; border-top:1px solid var(--border);
+  font-family:'DM Mono',monospace; font-size:13px; color:var(--text);
+}
+.solutions-list-item .sol-pts {
+  font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:var(--muted);
+  white-space:nowrap; margin-left:8px;
+}
+.sol-pts { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; margin-left:8px; }
+.sol-expr { font-family:'DM Mono',monospace; font-size:13px; }
+.variants-toggle {
+  display:inline-block; margin-left:10px;
+  background:transparent; border:none; padding:0;
+  font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600;
+  color:var(--muted); cursor:pointer; letter-spacing:0.5px;
+}
+.variants-toggle.open { color:var(--text); }
+.variants-drawer { background:var(--card2); border-top:1px solid var(--border); }
+.variant-row { background:var(--card2); padding-left:28px !important; }
+.variant-expr { color:var(--muted) !important; font-size:12px !important; }
+.variant-pts { font-size:11px !important; font-style:italic; }
+
+/* ── SCREEN: GAME ──────────────────────────────── */
+#screen-game { display:none; flex-direction:column; gap:14px; padding-top:20px; }
+#screen-solutions { display:none; flex-direction:column; gap:16px; padding-top:28px; }
+
+.game-header { display:flex; align-items:center; justify-content:space-between; padding:0 2px; }
+.game-digits {
+  font-family:'Libre Baskerville',serif; font-size:28px; font-weight:700; letter-spacing:4px; color:var(--text);
+}
+.score-block { text-align:right; }
+.score-val {
+  font-family:'Libre Baskerville',serif; font-size:32px; font-weight:700; color:var(--text);
+  transition: color .3s;
+}
+.score-label { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-family:'DM Sans',sans-serif; }
+
+.progress-wrap { position:relative; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.progress-bar {
+  height:100%; border-radius:2px; background:var(--text);
+  transition: width .5s cubic-bezier(.4,0,.2,1), background .5s;
+  width:0%;
+}
+.progress-bar.done { background: var(--green); }
+
+.threshold-label {
+  font-size:9px; letter-spacing:1px; text-transform:uppercase;
+  color:var(--muted); text-align:right; margin-top:4px; font-family:'DM Sans',sans-serif;
+}
+
+/* Input card */
+.input-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+.expr-display {
+  min-height:48px; background:var(--bg); border:2px solid var(--border);
+  border-radius:8px; padding:10px 14px;
+  font-size:17px; letter-spacing:0.5px; color:var(--text);
+  font-family:'DM Mono',monospace;
+  margin-bottom:14px; word-break:break-all; line-height:1.5;
+  transition: border-color .2s;
+  display:flex; align-items:center;
+}
+.expr-display.flash-green { border-color:var(--green); box-shadow:0 0 0 3px rgba(83,141,78,0.12); }
+.expr-display.flash-red   { border-color:var(--red);   box-shadow:0 0 0 3px rgba(192,57,43,0.12); }
+.expr-display.flash-yellow{ border-color:var(--yellow); box-shadow:0 0 0 3px rgba(181,159,59,0.12); }
+.expr-display .placeholder { color:var(--muted); font-size:13px; }
+
+.expr-text { flex:1; }
+.cursor { display:inline-block; width:2px; height:18px; background:var(--text); margin-left:2px; vertical-align:middle; animation:blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* Expr builder pad */
+.builder-pad { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:10px; }
+.ebtn {
+  background:var(--card); border:1px solid var(--border); border-radius:6px;
+  color:var(--text); font-family:'DM Mono',monospace; font-size:15px;
+  padding:12px 4px; cursor:pointer; transition:all .1s; user-select:none; text-align:center;
+}
+.ebtn:active { background:var(--border); transform:scale(0.96); }
+.ebtn.digit-btn { font-weight:600; background:#fff; border:2px solid var(--text); }
+.ebtn.op-btn { color:var(--muted); }
+.ebtn.del-btn { color:var(--muted); }
+.ebtn.clr-btn { color:var(--muted); font-size:11px; letter-spacing:1px; }
+.ebtn.nav-btn { color:var(--text); font-size:13px; }
+.ebtn.submit-btn {
+  background:var(--accent); color:#fff;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  border:none; grid-column: span 2;
+}
+.ebtn.submit-btn:active { background:var(--accent-dim); }
+
+/* OR divider */
+.or-row { display:flex; align-items:center; gap:10px; margin:2px 0 10px; }
+.or-row::before,.or-row::after { content:''; flex:1; height:1px; background:var(--border); }
+.or-row span { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+
+/* Type input row */
+.type-row { display:flex; gap:8px; }
+.type-input {
+  flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-family:'DM Mono',monospace; font-size:14px;
+  padding:11px 12px; outline:none;
+  transition: border-color .2s;
+}
+.type-input:focus { border-color: var(--text); }
+.type-submit {
+  background:var(--text); border:none; border-radius:8px;
+  color:var(--bg); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700;
+  letter-spacing:1px; text-transform:uppercase; padding:11px 16px; cursor:pointer; white-space:nowrap;
+  transition:all .1s;
+}
+.type-submit:active { opacity:0.85; }
+
+/* Found list */
+.found-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.found-header {
+  padding:14px 18px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.found-title { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-family:'DM Sans',sans-serif; font-weight:600; }
+.found-count { font-family:'Libre Baskerville',serif; font-size:22px; font-weight:700; color:var(--text); }
+
+.found-list { max-height:36vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.found-item {
+  padding:11px 18px; border-bottom:1px solid rgba(255,255,255,0.04);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  animation: slideIn .25s ease both;
+}
+.found-item:last-child { border-bottom:none; }
+@keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+.found-expr { font-size:13px; flex:1; }
+.found-badge {
+  font-size:9px; letter-spacing:1px; text-transform:uppercase;
+  padding:3px 8px; border-radius:4px; white-space:nowrap; font-weight:700;
+  font-family:'DM Sans',sans-serif;
+}
+.badge-easy   { background:rgba(83,141,78,0.12);  color:var(--easy-col); border:1px solid rgba(83,141,78,0.3); }
+.badge-medium { background:rgba(181,159,59,0.12); color:var(--med-col);  border:1px solid rgba(181,159,59,0.3); }
+.badge-hard   { background:rgba(192,57,43,0.12);  color:var(--hard-col); border:1px solid rgba(192,57,43,0.3); }
+.found-pts { font-family:'Libre Baskerville',serif; font-size:16px; font-weight:700; color:var(--text); min-width:32px; text-align:right; }
+
+.found-list::-webkit-scrollbar { width:3px; }
+.found-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* Give up */
+.giveup-btn {
+  width:100%; background:transparent; border:1px solid var(--border); border-radius:8px;
+  color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12px;
+  letter-spacing:1px; text-transform:uppercase; font-weight:600;
+  padding:14px; cursor:pointer; transition:all .2s;
+}
+.giveup-btn:active { border-color:var(--red); color:var(--red); }
+
+/* Hints button */
+.hints-btn {
+  width:100%; background:transparent; border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase;
+  padding:14px; cursor:pointer; transition:all .15s; margin-bottom:0;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.hints-btn:active { background:var(--card); }
+
+
+/* Hints panel */
+.hints-panel {
+  background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden;
+  display:none;
+}
+.hints-panel-header {
+  padding:12px 16px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.hints-panel-title { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-family:'DM Sans',sans-serif; }
+.hints-panel-close { background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; padding:0 4px; line-height:1; }
+
+/* Individual hint rows */
+.hint-row {
+  display:flex; align-items:center; gap:10px;
+  padding:11px 16px; border-top:1px solid var(--border);
+  font-family:'DM Mono',monospace; font-size:13px;
+}
+.hint-row:first-child { border-top:none; }
+.hint-masked { flex:1; display:flex; align-items:center; gap:3px; flex-wrap:wrap; }
+.hint-digit { color:var(--text); font-weight:600; }
+.hint-op-hidden {
+  display:inline-block; width:18px; height:18px; border-radius:4px;
+  background:var(--border); vertical-align:middle;
+}
+.hint-op-revealed {
+  display:inline-block; color:var(--text); font-weight:600;
+  min-width:14px; text-align:center; vertical-align:middle;
+}
+.hint-op-paren-hidden {
+  display:inline-block; width:10px; height:18px; border-radius:3px;
+  background:var(--muted2); vertical-align:middle; opacity:0.5;
+}
+.hint-paren {
+  color:var(--muted2); font-weight:400; font-size:12px; vertical-align:middle;
+}
+.hint-buy-btn {
+  background:var(--accent); color:var(--bg); border:none; border-radius:6px;
+  font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700;
+  padding:5px 10px; cursor:pointer; white-space:nowrap; flex-shrink:0;
+  transition:all .1s;
+}
+.hint-buy-btn:disabled { background:var(--muted2); color:var(--muted); cursor:not-allowed; }
+.hint-buy-btn:not(:disabled):active { opacity:0.8; }
+.hint-tier-dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0;
+}
+.hint-tier-dot.easy   { background:var(--easy-col); }
+.hint-tier-dot.medium { background:var(--med-col); }
+.hint-tier-dot.hard   { background:var(--hard-col); }
+.hint-exhausted { font-size:10px; color:var(--muted); font-family:'DM Sans',sans-serif; white-space:nowrap; }
+
+/* ── SCREEN: RESULT ────────────────────────────── */
+#screen-result { display:none; flex-direction:column; gap:16px; padding-top:28px; }
+.result-hero { text-align:center; padding:10px 0; }
+.result-hero .big-label {
+  font-family:'Libre Baskerville',serif; font-size:clamp(42px,13vw,60px);
+  font-weight:700; letter-spacing:2px; line-height:1;
+}
+.result-hero .big-label.win  { color:var(--green);  text-shadow:0 0 40px rgba(61,255,143,0.3); }
+.result-hero .big-label.lose { color:var(--muted);  }
+.result-score-display {
+  font-family:'Libre Baskerville',serif; font-size:52px; font-weight:700; color:var(--text);
+  letter-spacing:1px; margin:6px 0 2px;
+}
+.result-sub { color:var(--muted); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; }
+
+.stat-row { display:flex; gap:10px; }
+.stat-box {
+  flex:1; background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:16px; text-align:center;
+}
+.stat-val { font-family:'Libre Baskerville',serif; font-size:28px; font-weight:700; }
+.stat-val.easy-v  { color:var(--easy-col); }
+.stat-val.med-v   { color:var(--med-col); }
+.stat-val.hard-v  { color:var(--hard-col); }
+.stat-lbl { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-top:2px; font-family:'DM Sans',sans-serif; font-weight:600; }
+
+.missed-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.missed-header { padding:14px 18px; border-bottom:1px solid var(--border); }
+.missed-title { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); }
+.missed-list { max-height:32vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 0; }
+.missed-item {
+  padding:10px 18px; border-bottom:1px solid rgba(255,255,255,0.04);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-size:13px; color:var(--muted);
+}
+.missed-item:last-child { border-bottom:none; }
+.missed-list::-webkit-scrollbar { width:3px; }
+.missed-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ── TOAST ─────────────────────────────────────── */
+.toast {
+  position:fixed; bottom: calc(env(safe-area-inset-bottom,20px) + 80px);
+  left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--text); color:var(--bg); border-radius:8px;
+  padding:10px 20px; font-size:13px; letter-spacing:.5px; font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  pointer-events:none; opacity:0; transition:all .25s; white-space:nowrap; z-index:100;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.green  { background:var(--green);  color:#fff; }
+.toast.red    { background:var(--red);    color:#fff; }
+.toast.yellow { background:var(--yellow); color:#fff; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══ SCREEN: ENTRY ════════════════════════════ -->
+<div class="screen" id="screen-entry">
+  <div class="logo">
+    <h1>MAKE<br>10</h1>
+    <p>Enter your ticket numbers</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Your 4 digits</div>
+    <div class="digit-row">
+      <div class="digit-box" id="d0">?</div>
+      <div class="digit-box" id="d1">?</div>
+      <div class="digit-box" id="d2">?</div>
+      <div class="digit-box" id="d3">?</div>
+    </div>
+    <div class="numpad">
+      <button class="nbtn" onclick="pressDigit(1)">1</button>
+      <button class="nbtn" onclick="pressDigit(2)">2</button>
+      <button class="nbtn" onclick="pressDigit(3)">3</button>
+      <button class="nbtn" onclick="pressDigit(4)">4</button>
+      <button class="nbtn" onclick="pressDigit(5)">5</button>
+      <button class="nbtn" onclick="pressDigit(6)">6</button>
+      <button class="nbtn" onclick="pressDigit(7)">7</button>
+      <button class="nbtn" onclick="pressDigit(8)">8</button>
+      <button class="nbtn" onclick="pressDigit(9)">9</button>
+      <button class="nbtn clr" onclick="clearEntry()">CLR</button>
+      <button class="nbtn" onclick="pressDigit(0)">0</button>
+      <button class="nbtn del" onclick="deleteEntry()">⌫</button>
+    </div>
+    <button class="primary-btn" id="startBtn" onclick="startGame()" disabled>START GAME</button>
+    <button class="secondary-btn" id="revealBtn" onclick="showSolutions()" disabled>SEE ALL SOLUTIONS</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SOLUTIONS ═══════════════════════ -->
+<div class="screen" id="screen-solutions">
+  <div class="solutions-header">
+    <button class="back-btn" onclick="showScreen('entry')">← Back</button>
+    <div>
+      <div class="solutions-title" id="solTitle">Solutions</div>
+      <div class="solutions-subtitle" id="solSubtitle"></div>
+    </div>
+  </div>
+  <div id="solutionsTierList" style="display:flex;flex-direction:column;gap:0;"></div>
+</div>
+
+<!-- ═══ SCREEN: GAME ═════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <div class="game-header">
+    <div class="game-digits" id="gameDigits">----</div>
+    <div class="score-block">
+      <div class="score-val" id="scoreVal">0</div>
+      <div class="score-label">points</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="threshold-label" id="thresholdLabel">Goal: 0 pts</div>
+  </div>
+
+  <!-- Expression builder -->
+  <div class="input-card">
+    <div class="card-label">Build or type your expression</div>
+    <div class="expr-display" id="exprDisplay">
+      <span class="placeholder" id="exprPlaceholder">Tap digits &amp; operators below…</span>
+      <span class="expr-text" id="exprText"></span>
+      <!-- cursor rendered dynamically by updateExprDisplay -->
+    </div>
+
+    <!-- Builder pad: digits first, then ops -->
+    <div class="builder-pad" id="builderPad">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="or-row"><span>or type it</span></div>
+    <div class="type-row">
+      <input class="type-input" id="typeInput" type="text" placeholder="e.g. 1+2+3+4" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="type-submit" onclick="submitTyped()">CHECK</button>
+    </div>
+  </div>
+
+  <!-- Found solutions -->
+  <div class="found-card">
+    <div class="found-header">
+      <span class="found-title">Solutions found</span>
+      <span class="found-count" id="foundCount">0</span>
+    </div>
+    <div class="found-list" id="foundList">
+    </div>
+  </div>
+
+  <button class="hints-btn" id="hintsToggleBtn" onclick="toggleHintsPanel()">
+    Hints
+  </button>
+
+  <div class="hints-panel" id="hintsPanel">
+    <div class="hints-panel-header">
+      <span class="hints-panel-title">Buy a hint — costs points</span>
+      <button class="hints-panel-close" onclick="toggleHintsPanel()">×</button>
+    </div>
+    <div id="hintsList"></div>
+  </div>
+
+  <button class="giveup-btn" onclick="giveUp()">Give Up &amp; See All Solutions</button>
+</div>
+
+<!-- ═══ SCREEN: RESULT ════════════════════════════ -->
+<div class="screen" id="screen-result">
+  <div class="result-hero">
+    <div class="big-label" id="resultLabel">WELL DONE</div>
+    <div class="result-score-display" id="resultScore">0</div>
+    <div class="result-sub" id="resultSub">points scored</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-val easy-v" id="statEasy">0</div>
+      <div class="stat-lbl">Easy</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val med-v" id="statMed">0</div>
+      <div class="stat-lbl">Medium</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val hard-v" id="statHard">0</div>
+      <div class="stat-lbl">Hard</div>
+    </div>
+  </div>
+
+  <div class="missed-card">
+    <div class="missed-header">
+      <div class="missed-title" id="missedTitle">Remaining solutions</div>
+    </div>
+    <div class="missed-list" id="missedList"></div>
+  </div>
+
+  <button class="primary-btn" onclick="playAgain()">PLAY AGAIN</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SOLVER
+// ═══════════════════════════════════════════════════════
+const MAX_FACT = 10, MAX_VAL = 1e9, TARGET = 10;
+
+function safeFact(n) {
+  if (typeof n !== 'number' || !isFinite(n) || n !== Math.floor(n) || n < 0 || n > MAX_FACT) return null;
+  let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+}
+
+function* applyFacts(v, e) {
+  yield [v, e];
+  if (v === 0 || v === 1 || v === 2) return;
+  let cv = v, ce = e;
+  for (let i = 0; i < 3; i++) {
+    const r = safeFact(cv); if (r === null || r === cv) break;
+    cv = r; ce += '!'; yield [cv, ce];
+    if (cv === 1 || cv === 2) break;
+  }
+}
+
+const OPS = [
+  ['+', (a,b) => a+b],
+  ['-', (a,b) => a-b],
+  ['*', (a,b) => a*b],
+  ['/', (a,b) => b!==0 ? a/b : null],
+  ['^', (a,b) => Math.abs(a)<=1000&&Math.abs(b)<=20 ? Math.pow(a,b) : null],
+];
+
+function needsP(e) { return /[+\-*\/^]/.test(e) && !(e[0]==='('&&e[e.length-1]===')'); }
+
+function buildExprs(atoms) {
+  if (atoms.length === 1) return [...applyFacts(atoms[0][0], atoms[0][1])];
+  const res = [];
+  for (let s = 1; s < atoms.length; s++) {
+    for (const [lv,le] of buildExprs(atoms.slice(0,s))) {
+      if (lv===null||Math.abs(lv)>MAX_VAL) continue;
+      for (const [rv,re] of buildExprs(atoms.slice(s))) {
+        if (rv===null||Math.abs(rv)>MAX_VAL) continue;
+        for (const [op,fn] of OPS) {
+          if (op==='-'&&rv<0) continue;
+          if (op==='^'&&lv<0&&Number.isInteger(rv)&&rv%2===0) continue;
+          let cv; try { cv=fn(lv,rv); } catch(e){cv=null;}
+          if (cv===null||!isFinite(cv)||Math.abs(cv)>MAX_VAL) continue;
+          const ls=(needsP(le)&&s>1)?`(${le})`:le;
+          const rs=(needsP(re)&&(atoms.length-s)>1)?`(${re})`:re;
+          for (const p of applyFacts(cv,`(${ls} ${op} ${rs})`)) res.push(p);
+        }
+      }
+    }
+  }
+  return res;
+}
+
+function* concatSplits(digits, idx) {
+  if (idx===digits.length){yield[];return;}
+  for (let end=idx+1; end<=digits.length; end++) {
+    const seg=digits.slice(idx,end);
+    if (seg.length>1&&seg[0]===0) continue;
+    const nv=parseInt(seg.join(''),10), ns=seg.join('');
+    for (const pair of (nv===0 ? [[nv,ns]] : [[nv,ns],[-nv,`-${ns}`]]))
+      for (const rest of concatSplits(digits,end)) yield [pair,...rest];
+  }
+}
+
+function solveAll(digits) {
+  const sol = new Set();
+  for (const atoms of concatSplits(digits,0))
+    for (const [v,e] of buildExprs(atoms))
+      if (v!==null&&Math.abs(v-TARGET)<1e-9) {
+        let c=e.trim();
+        if(c[0]==='('&&c[c.length-1]===')') c=c.slice(1,-1);
+        sol.add(c);
+      }
+  return [...sol].sort();
+}
+
+// ═══════════════════════════════════════════════════════
+// DIFFICULTY SCORING
+// ═══════════════════════════════════════════════════════
+function scoreSolution(expr) {
+  // Count operator types
+  const basicOps = (expr.match(/[+\-*\/]/g)||[]).length;
+  const expOps   = (expr.match(/\^/g)||[]).length;
+  const factOps  = (expr.match(/!/g)||[]).length;
+  const parens   = (expr.match(/\(/g)||[]).length;
+  const negatives= (expr.match(/-\d/g)||[]).length;
+
+  // Raw complexity score
+  let complexity = basicOps
+    + expOps   * 2.5
+    + factOps  * 2
+    + parens   * 0.5
+    + negatives * 0.5;
+
+  // Categorise
+  let tier, pts;
+  if      (complexity <= 3)  { tier='easy';   pts=1; }
+  else if (complexity <= 7)  { tier='medium'; pts=3; }
+  else                       { tier='hard';   pts=6; }
+
+  return { tier, pts, complexity };
+}
+
+function computeThreshold(solutions) {
+  // Total possible points if you find everything
+  const totalPts = solutions.reduce((s,e)=>s+scoreSolution(e).pts, 0);
+  // Beat the game at ~40% of total points, min 3
+  return Math.max(1, Math.round(totalPts * 0.1));
+}
+
+// ═══════════════════════════════════════════════════════
+// ENTRY SCREEN
+// ═══════════════════════════════════════════════════════
+let entryDigits = [];
+
+function pressDigit(d) {
+  if (entryDigits.length >= 4) return;
+  entryDigits.push(d);
+  renderEntry();
+}
+function deleteEntry() {
+  entryDigits.pop(); renderEntry();
+}
+function clearEntry() {
+  entryDigits = []; renderEntry();
+}
+function renderEntry() {
+  for (let i=0;i<4;i++) {
+    const box = document.getElementById('d'+i);
+    if (i < entryDigits.length) {
+      box.textContent = entryDigits[i];
+      box.classList.add('filled');
+    } else {
+      box.textContent = '?';
+      box.classList.remove('filled');
+    }
+  }
+  document.getElementById('startBtn').disabled = entryDigits.length !== 4;
+  const rb = document.getElementById('revealBtn'); if (rb) rb.disabled = entryDigits.length !== 4;
+}
+
+// ═══════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════
+let gameDigits=[], allSolutions=[], solutionSet=new Set();
+let foundSolutions=[], score=0, threshold=0;
+let scoredMap={}; // expr -> {tier,pts}
+let hintedSolutions=[]; // {canonKey, primary, tier, pts, clueCost, operators, revealed, solved}
+let hintedKeys=new Set(); // canonical keys that have been hinted
+let builtExpr='', cursorPos=0;
+
+function showSolutions() {
+  const digits = [...entryDigits];
+  const solutions = solveAll(digits);
+
+  // Group by canonical key, picking shortest variant as primary display form
+  const groups = {};
+  solutions.forEach(expr => {
+    const key = canonical(normalise(expr));
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(expr);
+  });
+
+  // For each group sort variants by length (shortest = simplest = primary)
+  const grouped = Object.values(groups).map(variants => {
+    variants.sort((a, b) => a.replace(/\s/g,'').length - b.replace(/\s/g,'').length);
+    return { primary: variants[0], similar: variants.slice(1) };
+  });
+
+  // Score each group by its canonical stripped primary form
+  const tiers = { easy: [], medium: [], hard: [] };
+  grouped.forEach(group => {
+    const { tier, pts } = scoreSolution(canonical(normalise(group.primary)));
+    tiers[tier].push({ ...group, pts });
+  });
+
+  const totalGroups = grouped.length;
+  const totalSimilar = solutions.length - totalGroups;
+  document.getElementById('solTitle').textContent = digits.join(' · ') + '  →  10';
+  document.getElementById('solSubtitle').textContent =
+    totalGroups + ' solution' + (totalGroups !== 1 ? 's' : '') +
+    (totalSimilar ? ' · ' + totalSimilar + ' variant' + (totalSimilar !== 1 ? 's' : '') : '');
+
+  const container = document.getElementById('solutionsTierList');
+  container.innerHTML = '';
+
+  const tierOrder = [
+    { key: 'easy',   label: 'Easy',   cls: 'easy-head',  },
+    { key: 'medium', label: 'Medium', cls: 'med-head',   },
+    { key: 'hard',   label: 'Hard',   cls: 'hard-head',  },
+  ];
+
+  tierOrder.forEach(({ key, cls, label }) => {
+    const items = tiers[key];
+    if (!items.length) return;
+
+    const card = document.createElement('div');
+    card.className = 'found-card tier-section';
+    card.style.marginBottom = '12px';
+
+    const heading = document.createElement('div');
+    heading.className = 'tier-heading ' + cls;
+    heading.innerHTML = '<span>' + label + '</span><span>' + items.length + ' solution' + (items.length !== 1 ? 's' : '') + '</span>';
+    card.appendChild(heading);
+
+    items.forEach(({ primary, similar, pts }) => {
+      // Primary row
+      const row = document.createElement('div');
+      row.className = 'solutions-list-item';
+
+      if (similar.length) {
+        // Has variants — show expand toggle
+        const uid = 'sim-' + Math.random().toString(36).slice(2);
+        row.innerHTML =
+          '<div style="flex:1">' +
+            '<span class="sol-expr">' + prettify(primary) + ' = 10</span>' +
+            '<button class="variants-toggle" onclick="toggleVariants(&#39;' + uid + '&#39;, this)">' +
+              similar.length + ' similar &#9658;' +
+            '</button>' +
+          '</div>' +
+          '<span class="sol-pts">+' + pts + ' pts</span>';
+        card.appendChild(row);
+
+        // Variants drawer (hidden)
+        const drawer = document.createElement('div');
+        drawer.id = uid;
+        drawer.className = 'variants-drawer';
+        drawer.style.display = 'none';
+        similar.forEach(s => {
+          const vrow = document.createElement('div');
+          vrow.className = 'solutions-list-item variant-row';
+          vrow.innerHTML = '<span class="sol-expr variant-expr">' + prettify(s) + ' = 10</span><span class="sol-pts variant-pts">similar</span>';
+          drawer.appendChild(vrow);
+        });
+        card.appendChild(drawer);
+      } else {
+        row.innerHTML = '<span class="sol-expr">' + prettify(primary) + ' = 10</span><span class="sol-pts">+' + pts + ' pts</span>';
+        card.appendChild(row);
+      }
+    });
+
+    container.appendChild(card);
+  });
+
+  showScreen('solutions');
+}
+
+// ═══════════════════════════════════════════════════════
+// HINTS
+// ═══════════════════════════════════════════════════════
+
+function buildHintsList() {
+  // Build the grouped solution list for hints (unsolved only shown, solved greyed)
+  // Group all solutions by canonical key, pick shortest as primary
+  const groups = {};
+  allSolutions.forEach(expr => {
+    const key = canonical(normalise(expr));
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(expr);
+  });
+
+  // Filter out already-found solutions
+  const foundKeys = new Set(foundSolutions.map(f => canonical(normalise(f.expr))));
+
+  const ungrouped = Object.entries(groups)
+    .filter(([key]) => !foundKeys.has(key))
+    .map(([key, variants]) => {
+      variants.sort((a,b) => a.replace(/\s/g,'').length - b.replace(/\s/g,'').length);
+      const primary = variants[0];
+      const { tier, pts } = scoreSolution(canonical(normalise(primary)));
+      const clueCost = Math.ceil(pts / 2);
+      // Extract token sequence from canonical form
+      const displayExpr = primary.replace(/\s/g,'').replace(/\+-/g,'-').replace(/--/g,'+');
+      const tokens = tokeniseMasked(displayExpr);
+      // Check if already hinted
+      const existing = hintedSolutions.find(h => h.canonKey === key);
+      if (existing) {
+        existing.tokens = tokens; // keep tokens fresh
+        return existing;
+      }
+      return { canonKey: key, primary, tier, pts, clueCost, tokens, revealedSet: new Set(), solved: false };
+    });
+
+  // Sort: easy first, then medium, then hard
+  const tierOrder = { easy:0, medium:1, hard:2 };
+  ungrouped.sort((a,b) => tierOrder[a.tier] - tierOrder[b.tier]);
+
+  // Sync hintedSolutions (preserve existing hint state)
+  hintedSolutions = hintedSolutions.filter(h => !foundKeys.has(h.canonKey));
+  ungrouped.forEach(h => {
+    if (!hintedSolutions.find(e => e.canonKey === h.canonKey)) {
+      hintedSolutions.push(h);
+    }
+  });
+
+  renderHintsList();
+}
+
+function tokeniseMasked(expr) {
+  // Split expression into tokens: digits, operators, and parens
+  // Returns array of {type:'digit'|'op'|'paren', value}
+  const tokens = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (ch >= '0' && ch <= '9') {
+      let num = '';
+      while (i < expr.length && expr[i] >= '0' && expr[i] <= '9') num += expr[i++];
+      tokens.push({ type:'digit', value:num });
+    } else if ('+-*/^!'.includes(ch)) {
+      tokens.push({ type:'op', value:ch });
+      i++;
+    } else if ('()'.includes(ch)) {
+      tokens.push({ type:'paren', value:ch });
+      i++;
+    } else {
+      i++; // skip spaces
+    }
+  }
+  return tokens;
+}
+
+function renderHintsList() {
+  const list = document.getElementById('hintsList');
+  list.innerHTML = '';
+
+  if (!hintedSolutions.length) {
+    list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-family:DM Sans,sans-serif;font-size:13px;">All solutions found!</div>';
+    return;
+  }
+
+  hintedSolutions.forEach((h, idx) => {
+    const row = document.createElement('div');
+    row.className = 'hint-row';
+    row.id = 'hint-row-' + idx;
+
+    // Tier dot
+    const dot = document.createElement('span');
+    dot.className = 'hint-tier-dot ' + h.tier;
+    row.appendChild(dot);
+
+    // Masked expression
+    const masked = document.createElement('span');
+    masked.className = 'hint-masked';
+    const opTokens = h.tokens.filter(t => t.type === 'op');
+    const totalOps = opTokens.length;
+    h.tokens.forEach((tok, tokIdx) => {
+      const span = document.createElement('span');
+      if (tok.type === 'digit') {
+        span.className = 'hint-digit';
+        span.textContent = tok.value;
+      } else if (tok.type === 'paren') {
+        // parens always shown as subtle hint of structure
+        span.className = 'hint-paren';
+        span.textContent = tok.value;
+      } else {
+        // operator
+        const isRevealed = h.revealedSet && h.revealedSet.has(tokIdx);
+        if (isRevealed) {
+          span.className = 'hint-op-revealed';
+          span.textContent = tok.value;
+        } else {
+          span.className = 'hint-op-hidden';
+        }
+      }
+      masked.appendChild(span);
+      // add small spacer between tokens
+      const sp = document.createElement('span');
+      sp.style.width = '2px';
+      masked.appendChild(sp);
+    });
+    row.appendChild(masked);
+
+    // Buy button or status
+    const allOpsRevealed = h.revealedSet && h.revealedSet.size >= h.tokens.filter(t=>t.type==='op').length;
+    if (allOpsRevealed) {
+      return; // don't show fully-revealed solutions in hints panel
+    } else {
+      const btn = document.createElement('button');
+      btn.className = 'hint-buy-btn';
+      btn.textContent = '−' + h.clueCost + ' pt' + (h.clueCost !== 1 ? 's' : '');
+      btn.disabled = score < h.clueCost;
+      btn.onclick = () => buyHint(h.canonKey);
+      row.appendChild(btn);
+    }
+
+    list.appendChild(row);
+  });
+}
+
+function buyHint(canonKey) {
+  const h = hintedSolutions.find(e => e.canonKey === canonKey);
+  if (!h) return;
+  if (score < h.clueCost) { showToast('Not enough points', 'red'); return; }
+  score -= h.clueCost;
+  // Reveal 1 op for easy, 2 for medium/hard
+  const revealCount = h.tier === 'easy' ? 1 : 2;
+  const opIndices = h.tokens
+    .map((t, i) => t.type === 'op' ? i : -1)
+    .filter(i => i !== -1);
+  const unrevealed = opIndices.filter(i => !h.revealedSet.has(i));
+  for (let r = 0; r < revealCount && unrevealed.length > 0; r++) {
+    const pick = Math.floor(Math.random() * unrevealed.length);
+    h.revealedSet.add(unrevealed.splice(pick, 1)[0]);
+  }
+  document.getElementById('scoreVal').textContent = score;
+  // Update progress bar (score may have dropped)
+  const pct = Math.min(100, Math.round((score / threshold) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+  renderHintsList();
+  showToast('Hint revealed!', 'yellow');
+}
+
+
+
+function toggleHintsPanel() {
+  const panel = document.getElementById('hintsPanel');
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  if (!open) buildHintsList();
+}
+
+function toggleVariants(uid, btn) {
+  const drawer = document.getElementById(uid);
+  const open = drawer.style.display !== 'none';
+  drawer.style.display = open ? 'none' : 'block';
+  btn.innerHTML = open
+    ? btn.innerHTML.replace('&#9660;', '&#9658;')
+    : btn.innerHTML.replace('&#9658;', '&#9660;');
+  btn.classList.toggle('open', !open);
+}
+
+function startGame() {
+  gameDigits = [...entryDigits];
+
+  // Solve (may take a moment — fine for 4 digits)
+  allSolutions = solveAll(gameDigits);
+  solutionSet = new Set(allSolutions);
+
+  // Pre-score all solutions
+  scoredMap = {};
+  allSolutions.forEach(e => { scoredMap[e] = scoreSolution(e); });
+
+  threshold = computeThreshold(allSolutions);
+  score = 0;
+  foundSolutions = [];
+  builtExpr = ''; cursorPos = 0;
+
+  // Populate builder pad with the actual digits
+  buildBuilderPad();
+
+  // Render
+  document.getElementById('gameDigits').textContent = gameDigits.join(' ');
+  document.getElementById('scoreVal').textContent = '0';
+  document.getElementById('thresholdLabel').textContent = `Goal: ${threshold} pts`;
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('progressBar').classList.remove('done');
+  document.getElementById('foundList').innerHTML = '';
+  document.getElementById('foundCount').textContent = '0';
+  document.getElementById('typeInput').value = '';
+  hintedSolutions = [];
+  hintedKeys = new Set();
+  document.getElementById('hintsList').innerHTML = '';
+  document.getElementById('hintsPanel').style.display = 'none';
+  updateExprDisplay();
+  buildHintsList();
+
+  showScreen('game');
+}
+
+function insertAtCursor(ch) {
+  builtExpr = builtExpr.slice(0, cursorPos) + ch + builtExpr.slice(cursorPos);
+  cursorPos++;
+  updateExprDisplay();
+}
+
+function deleteAtCursor() {
+  if (cursorPos === 0) return;
+  builtExpr = builtExpr.slice(0, cursorPos - 1) + builtExpr.slice(cursorPos);
+  cursorPos--;
+  updateExprDisplay();
+}
+
+function buildBuilderPad() {
+  const pad = document.getElementById('builderPad');
+  pad.innerHTML = '';
+
+  // Digit buttons
+  gameDigits.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'ebtn digit-btn';
+    btn.textContent = d;
+    btn.onclick = () => insertAtCursor(String(d));
+    pad.appendChild(btn);
+  });
+
+  // Operator buttons
+  const ops = ['+','-','*','/','(',')','!','^'];
+  ops.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'ebtn op-btn';
+    btn.textContent = op;
+    btn.onclick = () => insertAtCursor(op);
+    pad.appendChild(btn);
+  });
+
+  // Navigation row: ◀  CLR  ▶  ⌫  SUBMIT
+  const leftBtn = document.createElement('button');
+  leftBtn.className = 'ebtn nav-btn'; leftBtn.textContent = '◀';
+  leftBtn.onclick = () => { if (cursorPos > 0) { cursorPos--; updateExprDisplay(); } };
+  pad.appendChild(leftBtn);
+
+  const clrBtn = document.createElement('button');
+  clrBtn.className = 'ebtn clr-btn'; clrBtn.textContent = 'CLR';
+  clrBtn.onclick = () => { builtExpr=''; cursorPos=0; updateExprDisplay(); };
+  pad.appendChild(clrBtn);
+
+  const rightBtn = document.createElement('button');
+  rightBtn.className = 'ebtn nav-btn'; rightBtn.textContent = '▶';
+  rightBtn.onclick = () => { if (cursorPos < builtExpr.length) { cursorPos++; updateExprDisplay(); } };
+  pad.appendChild(rightBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'ebtn del-btn'; delBtn.textContent = '⌫';
+  delBtn.onclick = () => deleteAtCursor();
+  pad.appendChild(delBtn);
+
+  const subBtn = document.createElement('button');
+  subBtn.className = 'ebtn submit-btn'; subBtn.textContent = 'SUBMIT';
+  subBtn.onclick = () => submitBuilt();
+  pad.appendChild(subBtn);
+}
+
+function updateExprDisplay() {
+  const ph  = document.getElementById('exprPlaceholder');
+  const et  = document.getElementById('exprText');
+  if (builtExpr === '') {
+    ph.style.display='';
+    et.innerHTML = '';
+  } else {
+    ph.style.display='none';
+    const before = builtExpr.slice(0, cursorPos).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const after  = builtExpr.slice(cursorPos).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    et.innerHTML = before + '<span class="cursor"></span>' + after;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// SUBMISSION LOGIC
+// ═══════════════════════════════════════════════════════
+function normalise(expr) {
+  return expr.trim().replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/');
+}
+
+function factorial(n) {
+  if (!Number.isInteger(n) || n < 0 || n > 10) return NaN;
+  let r = 1; for (let j = 2; j <= n; j++) r *= j; return r;
+}
+
+function evalUserExpr(expr) {
+  // Recursively evaluates expression, handling (expr)! at any nesting depth
+  try {
+    let e = expr.trim().replace(/(-?[0-9.]+)\^(-?[0-9.]+)/g, '($1)**($2)').replace(/\^/g, '**');
+    for (let iter = 0; iter < 30; iter++) {
+      const idx = e.search(/[\d)]!/);
+      if (idx === -1) break;
+      const factPos = e.indexOf('!', idx);
+      if (e[factPos - 1] === ')') {
+        // Find matching open paren going left from factPos-1
+        let depth = 0, start = factPos - 1;
+        for (let i = factPos - 1; i >= 0; i--) {
+          if (e[i] === ')') depth++;
+          else if (e[i] === '(') { depth--; if (depth === 0) { start = i; break; } }
+        }
+        const inner = e.slice(start + 1, factPos - 1);
+        const innerVal = evalUserExpr(inner);
+        if (innerVal === null || !isFinite(innerVal)) return null;
+        e = e.slice(0, start) + factorial(innerVal) + e.slice(factPos + 1);
+      } else {
+        const numMatch = e.slice(0, factPos).match(/(\d+(?:\.\d+)?)$/);
+        if (!numMatch) break;
+        const numStr = numMatch[1];
+        e = e.slice(0, factPos - numStr.length) + factorial(parseFloat(numStr)) + e.slice(factPos + 1);
+      }
+    }
+    const result = Function('"use strict"; return (' + e + ')')();
+    return (typeof result === 'number' && isFinite(result)) ? result : null;
+  } catch(e) { return null; }
+}
+
+function getDigitSequence(expr) {
+  // Extract all digit runs in order, flatten to single digit sequence
+  return (expr.replace(/\s/g,'').match(/\d+/g) || []).join('').split('').map(Number);
+}
+
+function checkRedundantFactorials(expr) {
+  // Evaluate what's immediately before each ! and check if it's 0, 1, or 2
+  // We do this by scanning for ! and checking the value of the preceding token
+  // Simple cases: digit directly before ! e.g. 1!, 2!, 0!
+  // Also catches things like (expr)! where expr evaluates to 0, 1, or 2
+  let e = expr.replace(/\s/g,'');
+
+  // Block 1! and 2! (n! == n, redundant). Allow 0! since 0! = 1, genuinely different from 0.
+  if (/(?:^|[^0-9])[12]!/.test(e)) return true;
+
+  // Check (expr)! where expr evaluates to 0, 1, or 2
+  // Find all (...)! patterns and evaluate the inner expression
+  const parenFactRe = /\(([^()]*)\)!/g;
+  let match;
+  while ((match = parenFactRe.exec(e)) !== null) {
+    try {
+      const val = evalUserExpr(match[1]);
+      if (val !== null && (val === 0 || val === 1 || val === 2)) return true;
+    } catch(_) {}
+  }
+
+  return false;
+}
+
+// ── Canonical form helpers (top-level so all functions can use them) ──
+function prettify(expr) {
+  // Clean up solver artifacts: +- -> -, -- -> +
+  return expr.replace(/\+\s*-/g, '- ').replace(/-\s*-/g, '+ ');
+}
+function stripParens(e) { return e.replace(/[\s()]/g,''); }
+function canonicaliseProducts(e) {
+  const result = [];
+  let i = 0;
+  while (i < e.length) {
+    const prev = i > 0 ? e[i-1] : null;
+    const canStart = prev === null || '+-(*'.includes(prev);
+    if (canStart) {
+      let j = i, factors = [], negs = 0;
+      while (j < e.length) {
+        let neg = false;
+        if (e[j] === '-' && ((j === i) || e[j-1] === '*')) { neg = true; j++; }
+        else if (e[j] === '-') break;
+        let atom = '';
+        while (j < e.length && e[j] >= '0' && e[j] <= '9') atom += e[j++];
+        if (!atom) break;
+        if (neg) negs++;
+        factors.push(atom);
+        if (j < e.length && e[j] === '*') j++; else break;
+      }
+      if (factors.length >= 2) {
+        result.push((negs % 2 === 1 ? '-' : '') + factors.join('*'));
+        i = j; continue;
+      }
+    }
+    result.push(e[i]); i++;
+  }
+  return result.join('');
+}
+function canonical(e) { return canonicaliseProducts(stripParens(e)); }
+
+function submitExpr(raw) {
+  const expr = normalise(raw);
+  if (!expr) return;
+
+  // Must use exactly the ticket digits in order
+  const userDigits = getDigitSequence(expr);
+  if (JSON.stringify(userDigits) !== JSON.stringify(gameDigits)) {
+    flashDisplay('red');
+    showToast('Use exactly your 4 digits in order', 'red');
+    return;
+  }
+
+  // Block redundant factorials (0!, 1!, 2!, or (expr)! where expr = 0/1/2)
+  if (checkRedundantFactorials(expr)) {
+    flashDisplay('red');
+    showToast('Redundant factorial — n! where n=0,1,2 not allowed', 'red');
+    return;
+  }
+
+  // Evaluate the expression
+  const result = evalUserExpr(expr);
+  if (result === null) {
+    flashDisplay('red');
+    showToast('Invalid expression', 'red');
+    return;
+  }
+  if (Math.abs(result - TARGET) >= 1e-9) {
+    flashDisplay('red');
+    showToast(`= ${parseFloat(result.toFixed(4))}, not 10`, 'red');
+    return;
+  }
+
+  const similarTo = foundSolutions.find(f => canonical(normalise(f.expr)) === canonical(expr));
+  if (similarTo) {
+    flashDisplay('yellow');
+    showToast('Too similar to ' + similarTo.expr, 'yellow');
+    return;
+  }
+
+  // Valid new solution — score it by finding closest match in solution set,
+  // or score it directly based on its own complexity
+  const { tier, pts } = scoreSolution(expr);
+  foundSolutions.push({ expr: raw.trim(), tier, pts });
+  score += pts;
+  builtExpr = ''; cursorPos = 0;
+  document.getElementById('typeInput').value = '';
+  updateExprDisplay();
+  flashDisplay('green');
+  showToast(`+${pts} pts — ${tier}!`, 'green');
+  updateGameUI();
+  // Mark any matching hint as solved
+  const submittedKey = canonical(normalise(raw.trim()));
+  hintedSolutions.forEach(h => { if (h.canonKey === submittedKey) h.solved = true; });
+  buildHintsList();
+
+  if (score >= threshold) setTimeout(winGame, 600);
+}
+
+function submitBuilt()  { submitExpr(builtExpr); }
+function submitTyped()  { submitExpr(document.getElementById('typeInput').value); }
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('screen-game').style.display !== 'none') {
+    const ti = document.getElementById('typeInput');
+    if (e.key === 'Enter') {
+      if (document.activeElement === ti) submitTyped();
+      else submitBuilt();
+    }
+    // Arrow key / backspace navigation for the builder (when not in text input)
+    if (document.activeElement !== ti) {
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); if (cursorPos > 0) { cursorPos--; updateExprDisplay(); } }
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (cursorPos < builtExpr.length) { cursorPos++; updateExprDisplay(); } }
+      if (e.key === 'Backspace')  { e.preventDefault(); deleteAtCursor(); }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+// GAME UI UPDATES
+// ═══════════════════════════════════════════════════════
+function updateGameUI() {
+  // Score
+  const sv = document.getElementById('scoreVal');
+  sv.textContent = score;
+  sv.style.color = score >= threshold ? 'var(--green)' : 'var(--text)';
+
+  // Progress bar
+  const pct = Math.min(100, Math.round((score / threshold) * 100));
+  const bar = document.getElementById('progressBar');
+  bar.style.width = pct + '%';
+  if (score >= threshold) bar.classList.add('done');
+
+  // Found list
+  const list = document.getElementById('foundList');
+  // Insert new item at top
+  const newest = foundSolutions[foundSolutions.length-1];
+  const item = document.createElement('div');
+  item.className = 'found-item';
+  item.innerHTML = `
+    <span class="found-expr">${prettify(newest.expr)} = 10</span>
+    <span class="found-badge badge-${newest.tier}">${newest.tier}</span>
+    <span class="found-pts">+${newest.pts}</span>`;
+  list.insertBefore(item, list.firstChild);
+  document.getElementById('foundCount').textContent = foundSolutions.length;
+}
+
+function flashDisplay(colour) {
+  const d = document.getElementById('exprDisplay');
+  d.classList.add('flash-'+colour);
+  setTimeout(() => d.classList.remove('flash-'+colour), 600);
+}
+
+// ═══════════════════════════════════════════════════════
+// END GAME
+// ═══════════════════════════════════════════════════════
+function winGame()  { endGame(true); }
+function giveUp()   { endGame(false); }
+
+function endGame(won) {
+  // Tally found by tier
+  const counts = {easy:0, medium:0, hard:0};
+  foundSolutions.forEach(f => counts[f.tier]++);
+
+  document.getElementById('resultLabel').textContent = won ? 'YOU WIN!' : 'GAME OVER';
+  document.getElementById('resultLabel').className   = 'big-label ' + (won ? 'win' : 'lose');
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultSub').textContent   =
+    won ? `You hit the ${threshold} pt target!` : `${threshold} pts needed to win`;
+
+  document.getElementById('statEasy').textContent = counts.easy;
+  document.getElementById('statMed').textContent  = counts.medium;
+  document.getElementById('statHard').textContent = counts.hard;
+
+  // Missed solutions
+  const foundSet = new Set(foundSolutions.map(f=>f.expr));
+  const missed   = allSolutions.filter(e => !foundSet.has(e));
+  const missedList = document.getElementById('missedList');
+  document.getElementById('missedTitle').textContent =
+    missed.length === 0 ? 'You found them all! 🎉' : `${missed.length} remaining solution${missed.length!==1?'s':''}`;
+
+  missedList.innerHTML = missed.map(e => {
+    const {tier,pts} = scoredMap[e];
+    return `<div class="missed-item">
+      <span>${prettify(e)} = 10</span>
+      <span class="found-badge badge-${tier}">${tier}</span>
+      <span style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--muted)">${pts}pt</span>
+    </div>`;
+  }).join('');
+
+  showScreen('result');
+}
+
+function playAgain() {
+  entryDigits = [];
+  renderEntry();
+  showScreen('entry');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, colour) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${colour} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+// SCREEN SWITCHING
+// ═══════════════════════════════════════════════════════
+function showScreen(name) {
+  ['entry','game','result','solutions'].forEach(s => {
+    const el = document.getElementById('screen-'+s);
+    el.style.display = s===name ? 'flex' : 'none';
+    el.style.flexDirection = 'column';
+  });
+  window.scrollTo(0,0);
+}
+
+// Init
+showScreen('entry');
+renderEntry();
+</script>
+</body>
+</html>
